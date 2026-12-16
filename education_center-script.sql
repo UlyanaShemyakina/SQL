@@ -426,23 +426,37 @@ SELECT * FROM education.teachers;
 SELECT * FROM education.discounts;
 SELECT * FROM education.departments;
 
+SELECT 
+t.teacher_id,
+t.first_name,
+t.last_name,
+t.job_title,
+d.department_name,
+t.salary,
+m.first_name AS manager_first_name,
+m.last_name AS manager_last_name,
+m.salary AS manager_salary,
+abs(m.salary - t.salary) AS salary_difference,
+boss.first_name AS boss_first_name,
+boss.last_name AS boss_last_name,
 
-SELECT
-    t.first_name,
-    t.last_name,
-    t.job_title,
-    d.department_name,
-    m.first_name AS manager_first_name,
-    m.last_name AS manager_last_name,
-    b.first_name AS boss_first_name,
-	b.last_name AS boss_last_name
+CASE
+	WHEN m.teacher_id IS NULL THEN 1
+	WHEN m.teacher_id IS NOT NULL 
+		AND boss.teacher_id IS NULL THEN 2
+	WHEN m.teacher_id IS NOT NULL 
+		AND boss.teacher_id IS NOT NULL THEN 3
+END AS hierarchy_level
+
 FROM education.teachers t
+
 LEFT JOIN education.departments d
-    ON t.department_id = d.department_id
+ON t.department_id = d.department_id
 LEFT JOIN education.teachers m
-    ON t.manager_id = m.teacher_id
-LEFT JOIN education.teachers b
-	ON m.manager_id = b.teacher_id;
+ON t.manager_id = m.teacher_id
+LEFT JOIN education.teachers boss
+ON m.manager_id = boss.teacher_id;
+
 
 
 08 Формирование учебных групп
